@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEBGIS Aksesibilitas Transportasi Tangerang Selatan</title>
+    <link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet">
+    <link rel ="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="info-panel">
+        <h2>Aksesibilitas Transportasi Tangerang Selatan</h2>
+        <p>Analisis Keterjangkauan wilayah terhadap halte dan stasiun di Tangerang Selatan</p>
+
+        <hr>
+
+        <h3>Kontrol Analisis</h3>
+    
+        <div class="control-group">
+            <input type="checkbox" id="toggle-transport" checked>
+            <label for="toggle-transport">Tampilkan Titik Transportasi</label>
+        </div>
+
+        <div class="control-group">
+            <input type="checkbox" id="toggle-buffer" checked>
+            <label for="toggle-buffer">Tampilkan Area Buffer</label>
+        </div>
+    
+        <hr>
+
+        <h3>Analisis Waktu Tempuh</h3>
+        <div class="control-group">
+            <label>Mode Transportasi:</label>
+            <select id="isochrone-mode">
+                <option value="walk">Jalan Kaki</option>
+                <option value="motor">Motor</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Waktu Tempuh (Menit):</label>
+            <input type="number" id="isochrone-time" min="1" max="60" value="15" style="width: 50%; padding: 5px; margin-top: 5px;">
+            <small style="color: #666;"></small>
+        </div>
+
+        <button id="btn-isochrone">Update Isochrone</button> 
+
+        <button id="btn-reset-isochrone" style="background-color: #d1d9da; margin-top: 5px;">Reset Isochrone</button>
+
+        <div id="isochrone-result" style="margin-top: 15px; display: none;">
+            <h4 style="margin-bottom: 5px; font-size: 14px;">Wilayah Terjangkau:</h4>
+            <ul id="list-wilayah" style="margin: 0; padding-left: 20px; font-size: 13px; color: #444;">
+                </ul>
+        </div>
+        
+        <hr>
+
+        <div class="control-group">
+            <input type="checkbox" id="toggle-heatmap" checked>
+            <label for="toggle-heatmap">Tampilkan Heatmap Kerapatan</label>
+        </div>
+
+        <h3>Analisis Jarak Radius</h3>
+        <label>Radius Jangkauan: <span id="radius-val">400</span>m</label>
+        <input type="range" id="radius-slider" min="100" max="1000" step="100" value="400">
+        <div class="instruction">
+            <p><small>💡 <strong>Tips:</strong> Klik di mana saja pada peta untuk melihat jangkauan (isochrone) dari titik tersebut.</small></p>
+        </div>    
+    </div>
+
+    <script src="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+    <script src="script.js"></script>   
+</body>
+</html>
+
