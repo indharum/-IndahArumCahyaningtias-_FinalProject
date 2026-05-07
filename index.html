@@ -1,78 +1,433 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WEBGIS Aksesibilitas Transportasi Tangerang Selatan</title>
-    <link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet">
-    <link rel ="stylesheet" href="style.css">
+    <title>TransAccess Tangsel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F0F5FB;
+            color: #1a2744;
+        }
+
+        /* ── NAVBAR ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: white;
+            border-bottom: 1px solid #dbe8f5;
+            padding: 14px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .nav-logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .nav-logo h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #185FA5;
+            line-height: 1.1;
+        }
+
+        .nav-logo p {
+            font-size: 15px;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 2px;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 120px 64px 80px;
+            text-align: center;
+            background: #F0F5FB;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 4vw, 48px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            max-width: 660px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero h1 span {
+            color: #185FA5;
+        }
+
+        .hero p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #64748b;
+            margin-bottom: 32px;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-main {
+            background: #185FA5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 32px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-main:hover {
+            background: #0C447C;
+        }
+
+        /* ── STATISTIK ── */
+        .stats {
+            display: flex;
+            justify-content: center;
+            margin: 48px auto 0;
+            max-width: 580px;
+            background: white;
+            border: 1px solid #dbe8f5;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 20px 12px;
+            text-align: center;
+            border-right: 1px solid #dbe8f5;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-item .num {
+            font-size: 28px;
+            font-weight: 800;
+            color: #185FA5;
+        }
+
+        .stat-item .lbl {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        /* ── FITUR ── */
+        .features {
+            padding: 80px 64px;
+            background: white;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #185FA5;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(22px, 2.5vw, 32px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 48px;
+            max-width: 460px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: #F0F5FB;
+            border: 1px solid #dbe8f5;
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .feature-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            background: #EBF3FC;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .feature-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* ── CARA PAKAI ── */
+        .howto {
+            padding: 80px 64px;
+            background: #F0F5FB;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 36px;
+            left: 12%;
+            right: 12%;
+            height: 2px;
+            background: #dbe8f5;
+        }
+
+        .step {
+            text-align: center;
+            padding: 0 16px;
+            position: relative;
+        }
+
+        .step-num {
+            width: 72px;
+            height: 72px;
+            background: #185FA5;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 auto 18px;
+            position: relative;
+            z-index: 1;
+            border: 4px solid #F0F5FB;
+        }
+
+        .step h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .step p {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: #0d1f3c;
+            text-align: center;
+            padding: 18px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.45);
+        }
+
+        @media (max-width: 768px) {
+            /* Navbar */
+            nav { padding: 10px 16px; }
+            .nav-logo img { width: 40px; height: 40px; }
+            .nav-logo h1 { font-size: 18px; }
+            .nav-logo p { font-size: 11px; }
+
+            /* Hero */
+            .hero { padding: 90px 20px 50px; }
+            .hero h1 { font-size: 24px; }
+            .hero p { font-size: 14px; }
+            .btn-main { display: block; text-align: center; padding: 14px; }
+
+            /* Stats 2 kolom */
+            .stats {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                max-width: 100%;
+                margin: 24px 0 0;
+            }
+            .stat-item { border-right: 1px solid #dbe8f5; border-bottom: 1px solid #dbe8f5; }
+            .stat-item:nth-child(2n) { border-right: none; }
+            .stat-item:nth-child(3), .stat-item:nth-child(4) { border-bottom: none; }
+            .stat-item .num { font-size: 22px; }
+
+            /* Fitur */
+            .features { padding: 60px 20px; }
+            .features-grid { grid-template-columns: 1fr; }
+
+            /* Cara pakai */
+            .howto { padding: 60px 20px; }
+            .steps { grid-template-columns: 1fr 1fr; gap: 24px; }
+            .steps::before { display: none; }
+            .step-num { width: 52px; height: 52px; font-size: 18px; }
+
+            /* Section text */
+            .section-title { font-size: 20px; }
+            .section-sub { font-size: 13px; }
+        }
+    </style>
 </head>
 <body>
-    <div id="map"></div>
 
-    <div class="info-panel">
-        <h2>Aksesibilitas Transportasi Tangerang Selatan</h2>
-        <p>Analisis Keterjangkauan wilayah terhadap halte dan stasiun di Tangerang Selatan</p>
-
-        <hr>
-
-        <h3>Kontrol Analisis</h3>
-    
-        <div class="control-group">
-            <input type="checkbox" id="toggle-transport" checked>
-            <label for="toggle-transport">Tampilkan Titik Transportasi</label>
+<!-- NAVBAR -->
+<nav>
+    <a class="nav-logo" href="#">
+        <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="logo-text">
+            <h1>TransAccess</h1>
+            <p>TANGSEL</p>
         </div>
+    </a>
+</nav>
 
-        <div class="control-group">
-            <input type="checkbox" id="toggle-buffer" checked>
-            <label for="toggle-buffer">Tampilkan Area Buffer</label>
+<!-- HERO -->
+<section class="hero">
+    <h1>Aksesibilitas Transportasi <span>Tangerang Selatan</span></h1>
+    <p>Platform peta interaktif untuk menganalisis sebaran halte bus, stasiun KRL, dan jalur transportasi publik di Kota Tangerang Selatan.</p>
+    <a class="btn-main" href="map.html">Mulai Eksplorasi →</a>
+    <div class="stats">
+        <div class="stat-item">
+            <div class="num">51</div>
+            <div class="lbl">Halte Bus</div>
         </div>
-    
-        <hr>
-
-        <h3>Analisis Waktu Tempuh</h3>
-        <div class="control-group">
-            <label>Mode Transportasi:</label>
-            <select id="isochrone-mode">
-                <option value="walk">Jalan Kaki</option>
-                <option value="motor">Motor</option>
-            </select>
+        <div class="stat-item">
+            <div class="num">5</div>
+            <div class="lbl">Stasiun KRL</div>
         </div>
-
-        <div class="control-group">
-            <label>Waktu Tempuh (Menit):</label>
-            <input type="number" id="isochrone-time" min="1" max="60" value="15" style="width: 50%; padding: 5px; margin-top: 5px;">
-            <small style="color: #666;"></small>
+        <div class="stat-item">
+            <div class="num">7</div>
+            <div class="lbl">Kecamatan</div>
         </div>
-
-        <button id="btn-isochrone">Update Isochrone</button> 
-
-        <button id="btn-reset-isochrone" style="background-color: #d1d9da; margin-top: 5px;">Reset Isochrone</button>
-
-        <div id="isochrone-result" style="margin-top: 15px; display: none;">
-            <h4 style="margin-bottom: 5px; font-size: 14px;">Wilayah Terjangkau:</h4>
-            <ul id="list-wilayah" style="margin: 0; padding-left: 20px; font-size: 13px; color: #444;">
-                </ul>
+        <div class="stat-item">
+            <div class="num">54</div>
+            <div class="lbl">Kelurahan</div>
         </div>
-        
-        <hr>
-
-        <div class="control-group">
-            <input type="checkbox" id="toggle-heatmap" checked>
-            <label for="toggle-heatmap">Tampilkan Heatmap Kerapatan</label>
-        </div>
-
-        <h3>Analisis Jarak Radius</h3>
-        <label>Radius Jangkauan: <span id="radius-val">400</span>m</label>
-        <input type="range" id="radius-slider" min="100" max="1000" step="100" value="400">
-        <div class="instruction">
-            <p><small>💡 <strong>Tips:</strong> Klik di mana saja pada peta untuk melihat jangkauan (isochrone) dari titik tersebut.</small></p>
-        </div>    
     </div>
+</section>
 
-    <script src="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.js"></script>
-    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
-    <script src="script.js"></script>   
+<!-- FITUR -->
+<section class="features">
+    <div class="section-label">Fitur Utama</div>
+    <h2 class="section-title">Apa yang bisa kamu lakukan?</h2>
+    <p class="section-sub">TransAccess menyediakan tiga fitur utama untuk analisis transportasi publik Tangerang Selatan.</p>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-top">
+                <div class="feature-icon">🗺️</div>
+                <h3>Peta Interaktif</h3>
+            </div>
+            <p>Visualisasi sebaran halte bus, stasiun KRL, dan jalur transportasi publik secara spasial. Melihat detail lokasi dan filter layer sesuai kebutuhan.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-top">
+                <div class="feature-icon">🕐</div>
+                <h3>Analisis Isochrone</h3>
+            </div>
+            <p>Hitung isochrone dari titik transportasi publik — seberapa jauh wilayah yang bisa dijangkau dalam waktu tertentu dengan berjalan, bersepeda, atau berkendara.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-top">
+                <div class="feature-icon">📊</div>
+                <h3>Skoring Aksesibilitas</h3>
+            </div>
+            <p>Penilaian aksesibilitas setiap kelurahan berdasarkan jumlah halte bus, stasiun KRL, dan jalur transportasi publik. Kategori Tinggi, Sedang, dan Rendah.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CARA PAKAI -->
+<section class="howto">
+    <div class="section-label">Panduan Singkat</div>
+    <h2 class="section-title">Cara Menggunakan</h2>
+    <p class="section-sub">Mulai eksplorasi transportasi publik di Tangerang Selatan dalam beberapa langkah mudah.</p>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">1</div>
+            <h4>Buka Peta</h4>
+            <p>Klik tombol "Mulai Eksplorasi" untuk membuka peta interaktif Tangsel.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <h4>Pilih Fitur</h4>
+            <p>Gunakan tombol di kanan peta untuk membuka panel isochrone, skoring, atau layer.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <h4>Analisis Data</h4>
+            <p>Klik halte atau stasiun untuk analisis isochrone, atau hitung skoring per kelurahan.</p>
+        </div>
+        <div class="step">
+            <div class="step-num">4</div>
+            <h4>Lihat Hasil</h4>
+            <p>Baca visualisasi peta dan tabel untuk memahami pola aksesibilitas.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>© 2026 TransAccess Tangsel · Sistem Informasi Aksesibilitas Transportasi Publik</footer>
+
 </body>
 </html>
-
