@@ -1,5 +1,12 @@
 // ── PANEL LOGIC ──
 function updateLegendVisibility() {
+    if (window.innerWidth <= 768) {
+        const anyOpen = document.querySelector('.slide-panel.open');
+        const legend = document.getElementById('legend');
+        const tooltip = document.getElementById('tips');
+        if (legend) legend.style.display = anyOpen ? 'none' : 'block';
+        if (tooltip) tooltip.style.display = anyOpen ? 'none' : 'block';
+    }
 }
 
 function openPanel(panelId, btnId) {
@@ -91,7 +98,7 @@ map.on('load', () => {
                 'CIPUTAT',       '#059669',
                 '#888888'
             ],
-            'fill-opacity': 0.25,
+            'fill-opacity': activeBasemap === 'satellite' ? 0.45 : 0.25,
             'fill-outline-color': '#ffffff'
         }
     });
@@ -383,7 +390,7 @@ map.on('load', () => {
                 'CIPUTAT',       '#059669',
                 '#888888'
             ]);
-            map.setPaintProperty('kelurahan-layer', 'fill-opacity', 0.2);
+            map.setPaintProperty('kelurahan-layer', 'fill-opacity', activeBasemap === 'satellite' ? 0.45 : 0.25);
             document.getElementById('skoring-result').style.display = 'none';
             document.getElementById('skoring-result').innerHTML = '';
             document.getElementById('btn-reset-skoring').style.display = 'none';
@@ -401,8 +408,8 @@ map.on('load', () => {
             }
 
             map.flyTo({
-                center: [106.7279, -6.2882],
-                zoom: 12,
+                center: [106.7100, -6.3200],
+                zoom: window.innerWidth <= 768 ? 11 : 12,
                 duration: 1000
             });
         });
@@ -426,7 +433,7 @@ map.on('load', () => {
                 'CIPUTAT',       '#059669',
                 '#888888'
             ]);
-            map.setPaintProperty('kelurahan-layer', 'fill-opacity', 0.2);
+            map.setPaintProperty('kelurahan-layer', 'fill-opacity', activeBasemap === 'satellite' ? 0.45 : 0.25);
             if (currentMarker) { currentMarker.remove(); currentMarker = null; }
             lastClickedCoords = null;
             document.getElementById('btn-isochrone').disabled = true;
@@ -472,16 +479,16 @@ function hitungStatistik() {
                 .map(f => f.geometry.coordinates.toString())
         ).size;
 
-        const DESA = new Set(
-            data.features
-                .filter(f => f.properties.TIPE_2 === 'HALTE' || f.properties.TIPE_2 === 'STASIUN')
-                .map(f => f.properties.DESA)
-                .filter(Boolean)
-        ).size;
-
-        document.getElementById('stat-halte').textContent = halte;
-        document.getElementById('stat-stasiun').textContent = stasiunUnik;
-        document.getElementById('stat-kecamatan').textContent = DESA;
+        fetch('kelurahan_scored.geojson')
+            .then(r => r.json())
+            .then(scored => {
+                const terlayani = scored.features.filter(
+                    f => f.properties.SKOR_AKHIR === 'Tinggi' || f.properties.SKOR_AKHIR === 'Sedang'
+                ).length;
+                document.getElementById('stat-halte').textContent = halte;
+                document.getElementById('stat-stasiun').textContent = stasiunUnik;
+                document.getElementById('stat-kecamatan').textContent = terlayani;
+            });
     });
 }
 
@@ -679,7 +686,7 @@ function toggleDetail(i) {
                 'CIPUTAT',       '#059669',
                 '#888888'
             ]);
-            map.setPaintProperty('kelurahan-layer', 'fill-opacity', 0.25);
+            map.setPaintProperty('kelurahan-layer', 'fill-opacity', activeBasemap === 'satellite' ? 0.45 : 0.25);
         }
     }
 }
@@ -687,17 +694,19 @@ function toggleDetail(i) {
 // ── BASEMAP ──
 const basemaps = {
     street:  'https://basemap.mapid.io/styles/street-2d-building/style.json?key=69fc7a41cc09c2a78b942a7e',
-    dark:    'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-    voyager: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
+    dark:    'https://basemap.mapid.io/styles/dark/style.json?key=69fc7a41cc09c2a78b942a7e',
+    satellite: 'https://basemap.mapid.io/styles/satellite/style.json?key=69fc7a41cc09c2a78b942a7e'
 };
 
 let isRebuilding = false;
+let activeBasemap = 'street';
 let isSkoringActive = false;
 let skoringData = null;
 
 function gantiBasemap(type, el) {
     document.querySelectorAll('.basemap-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
+    activeBasemap = type;
     
     isRebuilding = false;
 
@@ -730,7 +739,7 @@ function gantiBasemap(type, el) {
                         'CIPUTAT',       '#059669',
                         '#888888'
                     ],
-                    'fill-opacity': 0.25,
+                    'fill-opacity': activeBasemap === 'satellite' ? 0.45 : 0.25,
                     'fill-outline-color': '#ffffff'
                 }
             });
@@ -749,6 +758,10 @@ function gantiBasemap(type, el) {
                     'line-opacity': 0.6
                 }
             });
+
+            if (type === 'satellite') {
+                map.setPaintProperty('kelurahan-layer', 'fill-opacity', 0.45);
+            }
 
             // Terapkan ulang warna skoring jika sedang aktif
             if (isSkoringActive) {
